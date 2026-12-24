@@ -437,7 +437,20 @@ header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;bac
 body.kb .wa{display:none!important}
 body.on-checkout header{position:static!important}
 .checkout-panel input,.checkout-panel textarea{font-size:16px!important;scroll-margin-top:90px}
-</style></head><body>
+</style><!-- TikTok Pixel Code Start -->
+<script>
+!function (w, d, t) {
+  w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(
+var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=document.createElement("script")
+;n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
+
+
+  ttq.load('DCML93JC77U8PGS35VSG');
+  ttq.page();
+}(window, document, 'ttq');
+</script>
+<!-- TikTok Pixel Code End -->
+</head><body>
 <div id="fm-intro" aria-label="Fayvo Mart loading"><div class="fm-intro-mark"><img id="fm-intro-logo" alt="FAYVO MART"><span class="fm-intro-line"></span><small>USEFUL FINDS. BETTER LIVING.</small></div></div>
 <style>
 #fm-intro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#fbfaf7;opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}
@@ -643,6 +656,7 @@ if(d.em.trim()&&!/^\S+@\S+\.\S+$/.test(d.em.trim())){$('#checkoutError').textCon
 const btn=f.querySelector('button[type=submit]');if(btn.disabled)return;const old=btn.textContent;btn.disabled=true;btn.textContent='Placing your order…';$('#checkoutError').textContent='';
 try{const r=await fmOrder(cart,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:d.n.trim(),phone:d.p.trim(),city:d.c.trim(),address:[d.a.trim(),d.pv&&'Province: '+d.pv,d.z.trim()&&'Postal code: '+d.z.trim(),d.em.trim()&&'Email: '+d.em.trim(),d.ins.trim()&&'Note: '+d.ins.trim()].filter(Boolean).join(' | '),website:d.website||'',items:cart.map(c=>({sku:P[c.i].sku,quantity:c.q,color:c.color||'',size:c.size||''}))})});
 const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok){const se=new Error(j.error||'We could not save your order. Please try again.');se.server=true;throw se}
+if(window.ttq)ttq.track('Purchase',{value:Number(j.total),currency:'PKR'});
 $('#checkoutPage').innerHTML=`<div class="empty-state ok"><div class="ok-tick">✓</div><h2>Thank you! Your order is confirmed.</h2><div class="ok-card"><div><span>Order no.</span><b>${j.code}</b></div><div><span>Name</span><b>${d.n.trim().replace(/[<>&"]/g,'')}</b></div><div><span>Phone</span><b>${d.p.trim().replace(/[<>&"]/g,'')}</b></div><div><span>Total (Cash on Delivery)</span><b>${R(j.total)}</b></div></div><p class="ok-lead">We will call you shortly to confirm your order.<br>Your order will be delivered to you in 2–3 days.<br>Thank you!</p><button class="btn dk" onclick="goHome()">Continue shopping</button></div>`;cart=[];save();window.scrollTo({top:0,behavior:'smooth'})}
 catch(err){$('#checkoutError').textContent=err.server?err.message:('We could not reach the server. Please check your internet connection and try again.');btn.disabled=false;btn.textContent=old}}}
 $('#cb').onclick=goCart;$('#ov').onclick=()=>{};document.addEventListener('click',e=>{if(e.target.closest('[data-close]')){document.querySelectorAll('.pn,.ov').forEach(x=>x.classList.remove('on'))}});addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.pn,.ov').forEach(x=>x.classList.remove('on'))});
