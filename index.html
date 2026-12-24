@@ -650,13 +650,16 @@ q.onfocus=show;q.oninput=()=>{f.elements.c.value=f.elements.pv.value='';$('#ckP'
 q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();L.querySelector('button')?.click()}if(e.key==='Escape')L.hidden=true};
 L.onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.c,b.dataset.v)};
 q.onblur=()=>setTimeout(()=>{if(!L.contains(document.activeElement))L.hidden=true},200)}
+async function ttPurchase(phone,total){if(!window.ttq)return;
+try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('+92'+phone.slice(-10)));ttq.identify({phone_number:Array.from(new Uint8Array(h),b=>b.toString(16).padStart(2,'0')).join('')})}catch(e){}
+try{ttq.track('Purchase',{value:Number(total),currency:'PKR'})}catch(e){}}
 function renderCheckout(){const t=cart.reduce((a,c)=>a+P[c.i].p*c.q,0);$('#checkoutPage').innerHTML=ckHTML(t);ckCity();$('#checkoutForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));const phone=d.p.replace(/[\s-]/g,'');
 if(!d.n.trim()||!/^([+]92|0)3\d{9}$/.test(phone)||!d.c.trim()||d.a.trim().length<8){$('#checkoutError').textContent='Please enter your name, valid mobile number, city and complete address.';return}
 if(d.em.trim()&&!/^\S+@\S+\.\S+$/.test(d.em.trim())){$('#checkoutError').textContent='Please check your email address, or leave it empty.';return}
 const btn=f.querySelector('button[type=submit]');if(btn.disabled)return;const old=btn.textContent;btn.disabled=true;btn.textContent='Placing your order…';$('#checkoutError').textContent='';
 try{const r=await fmOrder(cart,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:d.n.trim(),phone:d.p.trim(),city:d.c.trim(),address:[d.a.trim(),d.pv&&'Province: '+d.pv,d.z.trim()&&'Postal code: '+d.z.trim(),d.em.trim()&&'Email: '+d.em.trim(),d.ins.trim()&&'Note: '+d.ins.trim()].filter(Boolean).join(' | '),website:d.website||'',items:cart.map(c=>({sku:P[c.i].sku,quantity:c.q,color:c.color||'',size:c.size||''}))})});
 const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok){const se=new Error(j.error||'We could not save your order. Please try again.');se.server=true;throw se}
-if(window.ttq)ttq.track('Purchase',{value:Number(j.total),currency:'PKR'});
+ttPurchase(phone,j.total);
 $('#checkoutPage').innerHTML=`<div class="empty-state ok"><div class="ok-tick">✓</div><h2>Thank you! Your order is confirmed.</h2><div class="ok-card"><div><span>Order no.</span><b>${j.code}</b></div><div><span>Name</span><b>${d.n.trim().replace(/[<>&"]/g,'')}</b></div><div><span>Phone</span><b>${d.p.trim().replace(/[<>&"]/g,'')}</b></div><div><span>Total (Cash on Delivery)</span><b>${R(j.total)}</b></div></div><p class="ok-lead">We will call you shortly to confirm your order.<br>Your order will be delivered to you in 2–3 days.<br>Thank you!</p><button class="btn dk" onclick="goHome()">Continue shopping</button></div>`;cart=[];save();window.scrollTo({top:0,behavior:'smooth'})}
 catch(err){$('#checkoutError').textContent=err.server?err.message:('We could not reach the server. Please check your internet connection and try again.');btn.disabled=false;btn.textContent=old}}}
 $('#cb').onclick=goCart;$('#ov').onclick=()=>{};document.addEventListener('click',e=>{if(e.target.closest('[data-close]')){document.querySelectorAll('.pn,.ov').forEach(x=>x.classList.remove('on'))}});addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.pn,.ov').forEach(x=>x.classList.remove('on'))});
