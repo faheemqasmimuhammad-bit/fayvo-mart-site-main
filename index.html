@@ -757,7 +757,7 @@ const j=await r.json();if(r.ok&&j.ok){setTimeout(fmLoad,500)}return{ok:r.ok,json
 const fmKeys=()=>cart.forEach(c=>{if(!c.key&&P[c.i])c.key=P[c.i].n});
 const fmAdd=addToCart;addToCart=function(i){fmAdd(i);fmKeys();save()};
 function fmLoad(){fetch(SB+'/rest/v1/products?select=id,sku,name,description,price,compare_price,category,stock,emoji,image_url,images,colors,sizes,extra&active=eq.true&order=created_at',{headers:H}).then(r=>r.ok?r.json():[]).then(rows=>{if(!rows.length)return;
-fmKeys();const list=rows.map(x=>{const e=x.extra||{},old=P.find(p=>p.n.toLowerCase()===x.name.toLowerCase())||{};return{key:x.name,sku:x.sku||x.id,n:x.name,p:Number(x.price),o:Number(x.compare_price)||Number(x.price),c:x.category||old.c||'Home',e:x.emoji||old.e||'🛍',desc:x.description||'',off:x.stock<=0,colors:x.colors||[],sizes:x.sizes||[],highlights:e.highlights,specs:e.specs,long:e.long,img:(x.images||[])[0]||x.image_url||'',images:(x.images&&x.images.length)?x.images:(x.image_url?[x.image_url]:[]),detailImages:e.detailImages||[]}});
+fmKeys();const list=rows.map(x=>{const e=x.extra||{},old=P.find(p=>p.n.toLowerCase()===x.name.toLowerCase())||{};return{id:x.id,key:x.name,sku:x.sku||x.id,n:x.name,p:Number(x.price),o:Number(x.compare_price)||Number(x.price),c:x.category||old.c||'Home',e:x.emoji||old.e||'🛍',desc:x.description||'',off:x.stock<=0,colors:x.colors||[],sizes:x.sizes||[],highlights:e.highlights,specs:e.specs,long:e.long,img:(x.images||[])[0]||x.image_url||'',images:(x.images&&x.images.length)?x.images:(x.image_url?[x.image_url]:[]),detailImages:e.detailImages||[]}});
 P.length=0;P.push(...list);cart=cart.map(c=>({...c,i:P.findIndex(p=>p.n===c.key&&!p.off)})).filter(c=>c.i>=0);save();chipsR();grid()}).catch(()=>{})}
 fmLoad();
 </script>
@@ -967,4 +967,30 @@ body header nav.mainnav{display:flex!important;position:absolute!important;top:1
 body header nav.mainnav.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .14s ease-out,transform .14s ease-out!important}
 }
 </style>
+<script id="product-urls">
+/* Har product ka apna link: /product/naam-xxxxxxxx */
+(function(){
+const code=p=>String(p.id||'').replace(/-/g,'').slice(0,8);
+const slug=p=>(String(p.n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'item')+'-'+code(p);
+const ready=()=>P.length&&!!P[0].id;
+const wanted=()=>{let m=location.pathname.match(/^\/product\/([^/]+)\/?$/);if(m)return m[1];m=location.hash.match(/^#product-(\d+)$/);return m?m[1]:''};
+const find=k=>/^\d{1,4}$/.test(k)?Number(k)-1:P.findIndex(p=>p.id&&decodeURIComponent(k).toLowerCase().endsWith(code(p)));
+const url=(state,u)=>{try{history.replaceState(state,'',u)}catch(e){}};
+const title=document.title;let wait=null,box=null;
+function screen(html){if(!box){box=document.createElement('div');box.style.cssText='position:fixed;inset:0;z-index:99990;background:#fdf9f3;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 15px system-ui';document.body.append(box)}box.innerHTML=html}
+function done(){clearTimeout(wait);wait=null;if(box){box.remove();box=null}}
+function route(){const k=wanted();if(!k){done();return}
+if(!ready()){if(!wait){screen('Loading product…');wait=setTimeout(()=>screen('<div>Product load nahi ho saka. Internet check karein.</div><button class="btn" onclick="location.reload()">Retry</button><a href="/">Go to homepage</a>'),9000)}return}
+done();const i=find(k);
+if(i<0||!P[i]||P[i].off){goHome();url({page:'home'},'/');screen('<div>Ye product ab available nahi.</div><button class="btn">See all products</button>');box.querySelector('button').onclick=done;return}
+openP(i);scrollTo(0,0)}
+const open0=openP;openP=function(i){open0(i);const p=P[i];if(p&&p.id){url({page:'product',i},'/product/'+slug(p)+location.search);document.title=p.n+' · FAYVO MART'}};
+const leave=()=>{document.title=title;if(location.pathname.startsWith('/product/'))url(history.state,'/'+location.hash)};
+const h=goHome;goHome=function(){h();leave()};const c=goCart;goCart=function(){c();leave()};const k=goCheckout;goCheckout=function(){k();leave()};
+const g=grid;grid=function(){g.apply(this,arguments);if(wait&&ready())setTimeout(route,0)};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&location.pathname.startsWith('/product/')){e.preventDefault();e.stopImmediatePropagation();const t=a.getAttribute('href');goHome();if(t.length>1&&t!=='#top')document.querySelector(t)?.scrollIntoView({behavior:'smooth'})}},true);
+addEventListener('popstate',()=>{if(wanted()&&ready()){const i=find(wanted());if(i>=0){selectedProduct=i;selectedColor=P[i].colors?.[0]||'';selectedSize=P[i].sizes?.[0]||'';detailQty=1;renderProduct();showPage('#productPage')}}else if(!wanted())document.title=title});
+route();
+})();
+</script>
 </body></html>
