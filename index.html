@@ -669,7 +669,7 @@ function renderCheckout(){const t=cart.reduce((a,c)=>a+P[c.i].p*c.q,0);$('#check
 if(!d.n.trim()||!/^([+]92|0)3\d{9}$/.test(phone)||!d.c.trim()||d.a.trim().length<8){$('#checkoutError').textContent='Please enter your name, valid mobile number, city and complete address.';return}
 if(d.em.trim()&&!/^\S+@\S+\.\S+$/.test(d.em.trim())){$('#checkoutError').textContent='Please check your email address, or leave it empty.';return}
 const btn=f.querySelector('button[type=submit]');if(btn.disabled)return;const old=btn.textContent;btn.disabled=true;btn.textContent='Placing your order…';$('#checkoutError').textContent='';
-try{const r=await fmOrder(cart,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:d.n.trim(),phone:d.p.trim(),city:d.c.trim(),address:[d.a.trim(),d.pv&&'Province: '+d.pv,d.z.trim()&&'Postal code: '+d.z.trim(),d.em.trim()&&'Email: '+d.em.trim(),d.ins.trim()&&'Note: '+d.ins.trim()].filter(Boolean).join(' | '),website:d.website||'',items:cart.map(c=>({sku:P[c.i].sku,quantity:c.q,color:c.color||'',size:c.size||''}))})});
+try{const r=await fmOrder(cart,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:d.n.trim(),phone:d.p.trim(),city:d.c.trim(),address:[d.a.trim(),d.pv&&'Province: '+d.pv,d.z.trim()&&'Postal code: '+d.z.trim(),d.em.trim()&&'Email: '+d.em.trim(),(d.lm||'').trim()&&'Landmark: '+d.lm.trim(),d.ins.trim()&&'Note: '+d.ins.trim()].filter(Boolean).join(' | '),website:d.website||'',items:cart.map(c=>({sku:P[c.i].sku,quantity:c.q,color:c.color||'',size:c.size||''}))})});
 const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok){const se=new Error(j.error||'We could not save your order. Please try again.');se.server=true;throw se}
 ttPurchase(phone,j.total);
 $('#checkoutPage').innerHTML=`<div class="empty-state ok"><div class="ok-tick">✓</div><h2>Thank you! Your order is confirmed.</h2><div class="ok-card"><div><span>Order no.</span><b>${j.code}</b></div><div><span>Name</span><b>${d.n.trim().replace(/[<>&"]/g,'')}</b></div><div><span>Phone</span><b>${d.p.trim().replace(/[<>&"]/g,'')}</b></div><div><span>Total (Cash on Delivery)</span><b>${R(j.total)}</b></div></div><p class="ok-lead">We will call you shortly to confirm your order.<br>Your order will be delivered to you in 2–3 days.<br>Thank you!</p><button class="btn dk" onclick="goHome()">Continue shopping</button></div>`;cart=[];save();window.scrollTo({top:0,behavior:'smooth'})}
@@ -1009,5 +1009,73 @@ const tp=ttPurchase;ttPurchase=async function(phone,total){if(!window.ttq)return
 try{if(em){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(em));q.identify({email:Array.from(new Uint8Array(h),b=>b.toString(16).padStart(2,'0')).join('')})}}catch(e){}
 try{await tp(phone,total)}finally{q.track=track}};
 })();
+</script>
+<style id="pdp-polish">
+#ckM[hidden]{display:none!important}
+body #productPage .pg-sec p,body #productPage .pg-sec li,body #productPage .pg-sec td,body #productPage .pg-short,body #productPage .pg-sec div{font-weight:500!important;color:#33261c!important}
+body #productPage .pg-sec th,body #productPage .pg-sec td:first-child{font-weight:700!important;color:#1e1712!important}
+body #productPage .pg-sec summary{font-weight:800!important;font-size:17px!important}
+body #productPage .pg-sec h2{font-weight:700!important;font-size:19px!important}
+body #productPage .pg-rel{margin-top:4px}
+.fm-more{margin:40px 0 18px;padding-top:30px;border-top:8px solid #f1e8dc;text-align:center}
+body #productPage .fm-more h2{font-size:22px!important;margin:0!important}
+.fm-more:after{content:"";display:block;width:46px;height:3px;border-radius:3px;background:#e8751a;margin:10px auto 0}
+</style>
+<script id="pdp-polish-js">
+(function(){const rp=renderProduct;renderProduct=function(){rp.apply(this,arguments);
+document.querySelectorAll('#productPage details').forEach(d=>d.open=true);
+const pr=P[selectedProduct];if(pr&&!(pr.o>pr.p))document.querySelectorAll('#productPage *, .pg-sticky *').forEach(e=>{if(!e.children.length&&(e.matches('s,del,.pg-save')||getComputedStyle(e).textDecorationLine.includes('line-through')||/^you save|^save \d+%/i.test(e.textContent.trim())))e.style.display='none'});
+const h=[...document.querySelectorAll('#productPage h2')].find(x=>/you may also like/i.test(x.textContent));
+if(h&&!h.parentElement.classList.contains('fm-more')){const w=document.createElement('div');w.className='fm-more';h.before(w);w.append(h)}};
+const ck=renderCheckout;renderCheckout=function(){ck.apply(this,arguments);const a=document.querySelector('#checkoutForm [name=a]');if(!a||document.querySelector('#checkoutForm [name=lm]'))return;
+const box=a.parentElement,c=box.cloneNode(false);c.innerHTML='<label for="ckLm">Nearby landmark (Exact place)</label><input id="ckLm" name="lm" maxlength="100" placeholder="e.g. Jamia Masjid ke saamne, ABC store ke saath">';box.after(c)}})();
+</script>
+<style id="top-pick-css">
+.fm-pick{display:grid;gap:18px;max-width:980px;margin:18px auto 4px;width:calc(100% - 24px);padding:18px;border-radius:22px;background:linear-gradient(160deg,#fff7ee,#fce5ca);border:1px solid #e8751a33;box-shadow:0 10px 28px #3a1f1014;box-sizing:border-box}
+.fm-pick[hidden],body.inpg .fm-pick,body.allpg .fm-pick{display:none}
+.fm-pick img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:16px;cursor:pointer}
+.fm-pick small{letter-spacing:.24em;font-weight:700;color:#b4601c}
+.fm-pick h2{font:700 28px/1.15 "Playfair Display",Georgia,serif!important;color:#3a1f10!important;margin:8px 0!important}
+.fm-pick p{margin:0 0 10px;color:#5b4536;line-height:1.55}
+.fm-pick ul{list-style:none;padding:0;margin:0 0 12px}.fm-pick li{padding:3px 0;font-weight:600;color:#33261c}.fm-pick li:before{content:"✓ ";color:#e8751a}
+.fm-pick .n{font-size:13px;color:#6b5a4c;overflow-wrap:anywhere}.fm-pick .pr{font-size:28px;font-weight:800;color:#c85a0c;margin:4px 0 12px}
+.fm-pick button{width:100%;border:0;border-radius:40px;padding:14px 26px;background:#3a1f10;color:#fff;font-weight:700;letter-spacing:.14em;cursor:pointer}
+/* animation */
+.fm-pick{overflow:hidden;margin-top:26px!important}
+.fm-pick.anim{opacity:0;transform:translateY(50px) scale(.96);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.25,1)}
+.fm-pick.anim.in{opacity:1;transform:none}
+.fm-pick.anim>div>*,.fm-pick.anim li,.fm-pick.anim>img{opacity:0}
+.fm-pick.in>img{animation:pkImg .9s cubic-bezier(.2,.8,.25,1) .15s forwards,pkFloat 3.6s ease-in-out 1.2s infinite}
+.fm-pick.in>div>*{animation:pkUp .65s cubic-bezier(.2,.8,.25,1) forwards}
+.fm-pick.in>div>:nth-child(1){animation-delay:.3s}.fm-pick.in>div>:nth-child(2){animation-delay:.42s}.fm-pick.in>div>:nth-child(3){animation-delay:.54s}.fm-pick.in>div>:nth-child(4){animation-delay:.66s}.fm-pick.in>div>:nth-child(5){animation-delay:.78s}.fm-pick.in>div>:nth-child(6){animation-delay:.9s}
+.fm-pick.in li{animation:pkIn .55s ease forwards}.fm-pick.in li:nth-child(1){animation-delay:1s}.fm-pick.in li:nth-child(2){animation-delay:1.15s}.fm-pick.in li:nth-child(3){animation-delay:1.3s}
+.fm-pick.in>div>button{position:relative;overflow:hidden;animation:pkUp .65s ease 1.15s forwards,pkPulse 2.2s ease-in-out 2s infinite}
+.fm-pick button:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);animation:pkShine 2.8s ease-in-out infinite}
+.fm-pick small{display:inline-block}
+@keyframes pkUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes pkIn{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@keyframes pkImg{from{opacity:0;transform:scale(.8) rotate(-3deg)}to{opacity:1;transform:none}}
+@keyframes pkFloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@keyframes pkPulse{0%,100%{box-shadow:0 0 0 0 #e8751a66}50%{box-shadow:0 0 0 9px #e8751a00}}
+@keyframes pkShine{0%{left:-60%}60%,100%{left:130%}}
+@media(prefers-reduced-motion:reduce){.fm-pick,.fm-pick *{animation:none!important;opacity:1!important;transform:none!important;transition:none!important}}
+@media(min-width:700px){.fm-pick{grid-template-columns:1fr 1fr;align-items:center;padding:28px;gap:32px}.fm-pick button{width:auto}}
+</style>
+<script id="top-pick">
+/* Hair Dryer: homepage par top pick aur listing mein pehle number par. Product data aur link wahi rehte hain. */
+(function(){const hero=document.querySelector('.fm-hero'),list=document.querySelector('#shop .grid');if(!hero||!list)return;
+const box=document.createElement('section');box.className='fm-pick';box.hidden=true;box.setAttribute('aria-label','Our top pick');document.getElementById('shop').after(box);
+if('IntersectionObserver'in window){box.classList.add('anim');new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){box.classList.add('in');o.disconnect()}}),{threshold:.2}).observe(box)}
+const find=()=>P.findIndex(p=>p.id&&!p.off&&/hair\s*-?\s*dryer/i.test(p.n));
+let shown='';
+function draw(){const i=find();if(i<0){box.hidden=true;return}const p=P[i];
+const card=[...list.children].find(c=>c.textContent.includes(p.n));if(card&&list.firstElementChild!==card)list.prepend(card);
+const img=(p.images||[])[0]||p.img,key=[p.id,p.p,img,(p.highlights||[]).join()].join('|');box.hidden=false;if(key===shown)return;shown=key;
+box.textContent='';const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e},open=()=>{openP(find());scrollTo(0,0)};
+if(img){const m=el('img');m.src=img;m.alt=p.n;m.onclick=open;box.append(m)}
+const d=el('div');d.append(el('small','','OUR TOP PICK'),el('h2','','Your Everyday Styling Essential'),el('p','','Discover a smarter way to style your hair with our featured Hair Dryer.'),el('div','n',p.n));
+const ul=el('ul');(p.highlights||[]).slice(0,3).forEach(h=>ul.append(el('li','',h)));const b=el('button','','SHOP NOW');b.type='button';b.onclick=open;
+d.append(el('div','pr','Rs. '+Number(p.p).toLocaleString('en-US')),ul,b);box.append(d)}
+const g=grid;grid=function(){g.apply(this,arguments);draw()};draw()})();
 </script>
 </body></html>
