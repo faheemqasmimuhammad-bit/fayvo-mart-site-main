@@ -758,7 +758,7 @@ const FM_GROUPS=['Lifestyle','Kitchen','Winter','Clothing Care'];
 function fmGroup(c){const t=String(c||'').toLowerCase();return t.includes('kitchen')?'Kitchen':t.includes('winter')?'Winter':/cloth|laundry/.test(t)?'Clothing Care':'Lifestyle'}
 function fmCats(){CATS.length=0;CATS.push('All',...FM_GROUPS.filter(g=>P.some(x=>x.c===g)));if(!CATS.includes(cat))cat='All'}
 function fmLoad(){const req=window.fmP||fetch(SB+'/rest/v1/products?select=id,sku,name,description,price,compare_price,category,stock,emoji,image_url,images,colors,sizes,extra&active=eq.true&order=created_at',{headers:H});window.fmP=null;req.then(r=>{if(!r.ok)throw 0;return r.json()}).then(rows=>{if(!rows.length){P.length=0;fmCats();chipsR();grid();fmState('empty');return}
-fmKeys();const list=rows.map(x=>{const e=x.extra||{},old=P.find(p=>p.n.toLowerCase()===x.name.toLowerCase())||{};return{id:x.id,key:x.name,sku:x.sku||x.id,n:x.name,p:Number(x.price),o:Number(x.compare_price)||Number(x.price),c:fmGroup(x.category),e:x.emoji||old.e||'🛍',desc:x.description||'',off:x.stock<=0,colors:x.colors||[],sizes:x.sizes||[],highlights:e.highlights,specs:e.specs,long:e.long,img:(x.images||[])[0]||x.image_url||'',images:(x.images&&x.images.length)?x.images:(x.image_url?[x.image_url]:[]),detailImages:e.detailImages||[]}});
+fmKeys();const list=rows.map(x=>{const e=x.extra||{},old=P.find(p=>p.n.toLowerCase()===x.name.toLowerCase())||{};return{id:x.id,key:x.name,sku:x.sku||x.id,n:x.name,p:Number(x.price),o:Number(x.compare_price)||Number(x.price),c:fmGroup(x.category),e:x.emoji||old.e||'🛍',desc:x.description||'',off:x.stock<=0,colors:x.colors||[],sizes:x.sizes||[],highlights:e.highlights,gv:e.galleryVideo,dv:e.detailVideo,specs:e.specs,long:e.long,img:(x.images||[])[0]||x.image_url||'',images:(x.images&&x.images.length)?x.images:(x.image_url?[x.image_url]:[]),detailImages:e.detailImages||[]}});
 P.length=0;P.push(...list);cart=cart.map(c=>({...c,i:P.findIndex(p=>p.n===c.key&&!p.off)})).filter(c=>c.i>=0);save();fmCats();chipsR();grid();fmState('ok')}).catch(()=>fmState(P.length?'ok':'error'))}
 fmLoad();
 </script>
@@ -1076,5 +1076,21 @@ const d=el('div');d.append(el('small','','OUR TOP PICK'),el('h2','','Your Everyd
 const ul=el('ul');(p.highlights||[]).slice(0,3).forEach(h=>ul.append(el('li','',h)));const b=el('button','','SHOP NOW');b.type='button';b.onclick=open;
 d.append(el('div','pr','Rs. '+Number(p.p).toLocaleString('en-US')),ul,b);box.append(d)}
 const g=grid;grid=function(){g.apply(this,arguments);draw()};draw()})();
+</script>
+<style id="pv-css">.pg-slide .pv,.pg-detail .pv{width:100%;height:100%;object-fit:contain;background:#000}.pg-detail .pv{height:auto;max-height:75vh;border-radius:14px;margin:10px 0;display:block}
+#pgThumbs .pvt{display:grid;place-items:center;background:#1e1712;color:#fff;font-size:18px}.pvb{margin:10px auto;display:block;border:1px solid #1e1712;background:#fff;border-radius:40px;padding:9px 18px;font-weight:700}</style>
+<script id="product-video">
+(function(){const ok=u=>typeof u==='string'&&/^https:\/\//.test(u);
+const make=(u,poster)=>{const v=document.createElement('video');v.className='pv';v.controls=true;v.playsInline=true;v.preload='none';if(poster)v.poster=poster;v.src=u;return v};
+const rp=renderProduct;renderProduct=function(){rp.apply(this,arguments);const p=P[selectedProduct];if(!p)return;const img=(p.images||[])[0];
+const t=document.getElementById('pgTrack');
+if(ok(p.gv)&&t){const d=document.createElement('div');d.className='pg-slide';const v=make(p.gv,img);d.append(v);t.append(d);const k=t.children.length-1;
+const th=document.getElementById('pgThumbs'),dots=document.getElementById('pgDots'),c=document.getElementById('pgCount');if(c)c.textContent='1 / '+t.children.length;if(dots)dots.append(document.createElement('i'));
+const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Product video');b.onclick=()=>pgGo(k);
+if(th){b.className='pvt';b.textContent='▶';th.append(b)}else{b.className='pvb';b.textContent='▶ Watch video';t.closest('.pg-gal').append(b)}
+new IntersectionObserver(e=>{if(!e[0].isIntersecting)v.pause()},{threshold:.4}).observe(v)}
+if(ok(p.dv)){let sec=document.querySelector('#productPage .pg-detail');const v=make(p.dv,img);
+if(sec){const first=sec.querySelector('img');first?first.after(v):sec.append(v)}else{sec=document.createElement('section');sec.className='pg-sec pg-detail';const h=document.createElement('h2');h.textContent='Product details';sec.append(h,v);const after=[...document.querySelectorAll('#productPage .pg-sec')].pop();after&&after.after(sec)}}};
+})();
 </script>
 </body></html>
